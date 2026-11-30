@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pyshs-optics"
-version = "4.0.2"
+version = "4.0.3"
 description = "Second Harmonic Scattering (SHS) and Hyper-Rayleigh Scattering (HRS) calculations - pure Python / NumPy"
 readme = "README.md"
 requires-python = ">=3.8"
