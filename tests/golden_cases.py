@@ -20,7 +20,7 @@ CASES = {
     "SHS_polar_90": ("SHS", "polarplot_single", "2\n800\n1.33\n0\n90\n", "chiral", True),
     "sphere_polar_90": ("sphere_SHS", "polarplot_single", "1\n800\n1.5\n0\n1.33\n0\n150\n90\n", "surface", False),
     "sphere_polar_150": ("sphere_SHS", "polarplot_single", "1\n800\n1.5\n0\n1.33\n0\n150\n150\n", "surface", False),
-    "cylinder_polar_90": ("cylinder_SHS", "polarplot_single", "800\n1.5\n0\n1.33\n0\n50\n300\n90\n", "surface", False),
+    "cylinder_polar_90": ("cylinder_SHS", "polarplot_single", "1\n800\n1.5\n0\n1.33\n0\n50\n300\n90\n", "surface", False),
     "ellipsoid_polar_90": ("ellipsoid_SHS", "polarplot_single", "1\n800\n1.5\n0\n1.33\n0\n80\n400\n90\n", "surface", False),
     "cube_polar_90": ("cube_SHS", "polarplot_single", "1\n800\n1.5\n0\n1.33\n0\n200\n200\n200\n90\n", "surface", False),
     "HRS_angles_N2": ("HRS", "angle_scattering", "800\n1.33\n0\n2\n", "chiral", False),

@@ -9,7 +9,8 @@ same output files and same numerical organisation.
 Physical model (manual section 2.5)
 -----------------------------------
 Continuum surface response of a finite cylinder (radius R, length L) under
-the NLWKB approximation.  The surface chi^(2) is integrated over the lateral
+the NLWKB approximation (two refractive indices n_p, n_m) or the NLRGD
+approximation (a single effective index).  The surface chi^(2) is integrated over the lateral
 surface with the optical phase, then averaged over the orientation of the
 cylinder axis (phi, theta) with weight sin(theta).  Only the LATERAL surface is
 modelled: the two end caps are not included, so the model is meant for objects
@@ -28,7 +29,9 @@ rotation to the laboratory frame is done once per (orientation, azimuth).
 
 Keywords : polarplot_single | polarplot_integrate | angle_scattering
 Usage    : python cylinder_SHS.py keyword ki_input_file output_file
-stdin    : wavelength, n_p, n_m, R, length, then the angle(s) of the mode
+stdin    : NLWKB flag, wavelength, refractive index(es), R, length, then angle(s)
+           flag = 1 : NLWKB, reads n_p (particle) then n_m (medium)
+           flag = 0 : NLRGD, reads a single index n  (k_w = 2 pi n/lambda, K_2w = 4 pi n/lambda)
 
 Environment
 -----------
@@ -263,7 +266,7 @@ def compute(R, length, kisurf, petitk, grandk, theta_s,
 # --------------------------------------------------------------------------
 # Outputs
 # --------------------------------------------------------------------------
-def write_header(f, b):
+def write_header(f, b, use_nlwkb, lam, n_p, n_m, R, length, petitk, grandk):
     f.write("********************************************************\n")
     f.write("****           Py_SHS: An open source software      ****\n")
     f.write("****         about Second Harmonic Scattering       ****\n")
@@ -279,6 +282,16 @@ def write_header(f, b):
     f.write("********************************************************\n")
     f.write("**       SIMULATION RESULTS  for cylinder programm  ****\n")
     f.write("********************************************************\n")
+    f.write("  Mode                : %s\n" % ("NLWKB" if use_nlwkb else "NLRGD"))
+    f.write("  wavelength = %f nm\n" % lam)
+    if use_nlwkb:
+        f.write("  n_p = %.5f + i*%.5f   n_m = %.5f + i*%.5f\n"
+                % (n_p.real, n_p.imag, n_m.real, n_m.imag))
+    else:
+        f.write("  n = %.5f + i*%.5f\n" % (n_p.real, n_p.imag))
+    f.write("  radius R = %f nm   length L = %f nm\n" % (R, length))
+    f.write("  petitk  (k_omega)   = %.6f + i*%.6f\n" % (petitk.real, petitk.imag))
+    f.write("  grandk  (k_2omega)  = %.6f + i*%.6f\n" % (grandk.real, grandk.imag))
     f.write("*********          SURFACE KI(2) TENSOR      ***********\n")
     f.write("\n")
     f.write("    xxx=%f   xxy=%f   xxz= %f            \n"
@@ -413,18 +426,31 @@ def main(argv):
 
     rd = TokenReader()
     try:
+        say("Do you want to use NLWKB approximation? (1 = yes [n_p and n_m], "
+            "0 = no [NLRGD, single index]): ", end="")
+        use_nlwkb = rd.integer()
         say("Enter the wavelength in nm: ", end="")
         lam = rd.real()
-        say("Enter REAL part of n_p (particle): ", end="")
-        nr = rd.real()
-        say("Enter IMAGINARY part of n_p (particle): ", end="")
-        ni = rd.real()
-        n_p = complex(nr, ni)
-        say("Enter REAL part of n_m (medium): ", end="")
-        nr = rd.real()
-        say("Enter IMAGINARY part of n_m (medium): ", end="")
-        ni = rd.real()
-        n_m = complex(nr, ni)
+        if use_nlwkb:
+            say("=== NLWKB mode activated ===")
+            say("Enter REAL part of n_p (particle): ", end="")
+            nr = rd.real()
+            say("Enter IMAGINARY part of n_p (particle): ", end="")
+            ni = rd.real()
+            n_p = complex(nr, ni)
+            say("Enter REAL part of n_m (medium): ", end="")
+            nr = rd.real()
+            say("Enter IMAGINARY part of n_m (medium): ", end="")
+            ni = rd.real()
+            n_m = complex(nr, ni)
+        else:
+            say("=== NLRGD mode (single index) ===")
+            say("Enter REAL part of the refractive index n: ", end="")
+            nr = rd.real()
+            say("Enter IMAGINARY part of the refractive index n: ", end="")
+            ni = rd.real()
+            n_p = complex(nr, ni)
+            n_m = n_p
         say("Enter the radius of the cylinder in nm: ", end="")
         R = rd.real()
         say("Enter the length of the cylinder in nm? ", end="")
@@ -435,7 +461,7 @@ def main(argv):
 
     petitk = 2.0 * PI * n_p / lam
     grandk = 4.0 * PI * n_m / lam
-    say("NLWKB vectors:")
+    say("NLWKB vectors:" if use_nlwkb else "NLRGD vectors:")
     say("petitk (k_omega) = %.6f + i*%.6f" % (petitk.real, petitk.imag))
     say("grandk (k_2omega)= %.6f + i*%.6f" % (grandk.real, grandk.imag))
     say("")
@@ -459,7 +485,7 @@ def main(argv):
     except OSError:
         say("problem to open the output file to write results!")
         return 1
-    write_header(fout, beta)
+    write_header(fout, beta, use_nlwkb, lam, n_p, n_m, R, length, petitk, grandk)
     shs_units.write_header_lines(fout, unit)
 
     n_b, n_ph, n_th, grid_msg = shs_grid.cylinder_grid(

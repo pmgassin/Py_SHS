@@ -13,7 +13,7 @@ CASES = {
     "HRS": ("HRS", "800\n1.33\n0\n", False),
     "SHS": ("SHS", "2\n800\n1.33\n0\n", True),
     "sphere": ("sphere_SHS", "1\n800\n1.5\n0\n1.33\n0\n80\n", False),
-    "cylinder": ("cylinder_SHS", "800\n1.5\n0\n1.33\n0\n40\n300\n", False),
+    "cylinder": ("cylinder_SHS", "1\n800\n1.5\n0\n1.33\n0\n40\n300\n", False),
     "ellipsoid": ("ellipsoid_SHS", "1\n800\n1.5\n0\n1.33\n0\n60\n300\n", False),
     "cube": ("cube_SHS", "1\n800\n1.5\n0\n1.33\n0\n150\n200\n250\n", False),
 }

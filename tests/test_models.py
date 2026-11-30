@@ -122,7 +122,7 @@ class TestBetaSymmetrisation(unittest.TestCase):
         "HRS": ("HRS", "800\n1.33\n0\n90\n", False),
         "SHS": ("SHS", "2\n800\n1.33\n0\n90\n", True),
         "sphere": ("sphere_SHS", "1\n800\n1.5\n0\n1.33\n0\n150\n90\n", False),
-        "cylinder": ("cylinder_SHS", "800\n1.5\n0\n1.33\n0\n50\n300\n90\n", False),
+        "cylinder": ("cylinder_SHS", "1\n800\n1.5\n0\n1.33\n0\n50\n300\n90\n", False),
         "ellipsoid": ("ellipsoid_SHS", "1\n800\n1.5\n0\n1.33\n0\n80\n400\n90\n", False),
         "cube": ("cube_SHS", "1\n800\n1.5\n0\n1.33\n0\n200\n200\n200\n90\n", False),
     }

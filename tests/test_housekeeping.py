@@ -132,7 +132,7 @@ class TestWarningsAndFiles(unittest.TestCase):
         of = os.path.join(d, "orient.txt"); C.write_text(of, C.ORIENT2)
         C.cli("HRS", "polarplot_single", "800\n1.33\n0\n90\n", (bf, os.path.join(res, "o1.txt")), workdir=cwd)
         C.cli("SHS", "polarplot_single", "2\n800\n1.33\n0\n90\n", (bf, of, os.path.join(res, "o2.txt")), workdir=cwd)
-        C.cli("cylinder_SHS", "polarplot_single", "800\n1.5\n0\n1.33\n0\n50\n300\n90\n",
+        C.cli("cylinder_SHS", "polarplot_single", "1\n800\n1.5\n0\n1.33\n0\n50\n300\n90\n",
               (bf, os.path.join(res, "o3.txt")), workdir=cwd)
         self.assertEqual(os.listdir(cwd), [])                                    # nothing left behind
         self.assertTrue(os.path.exists(os.path.join(res, "out_plot")))
@@ -141,7 +141,7 @@ class TestWarningsAndFiles(unittest.TestCase):
     def test_cylinder_report_titles_are_specific(self):
         d = tempfile.mkdtemp(prefix="pyshs_cyl_")
         bf = os.path.join(d, "beta.txt"); C.write_tensor(bf, C.tensor_surface())
-        C.cli("cylinder_SHS", "polarplot_integrate", "800\n1.5\n0\n1.33\n0\n50\n300\n60\n120\n3\n", (bf, "o.txt"), workdir=d)
+        C.cli("cylinder_SHS", "polarplot_integrate", "1\n800\n1.5\n0\n1.33\n0\n50\n300\n60\n120\n3\n", (bf, "o.txt"), workdir=d)
         t = open(os.path.join(d, "o.txt")).read()
         self.assertIn("average over 60 ... 120 deg (3 points)", t)
         self.assertNotIn("CONFIGURATION AT 0", t)

@@ -253,7 +253,7 @@ def write_header(fout, beta, use_nlwkb, lam, n_p, n_m, R, petitk, grandk,
     fout.write("****           Py_SHS: Sphere SHS module            ****\n")
     fout.write("****         with optional NLWKB approximation      ****\n")
     fout.write("********************************************************\n")
-    fout.write("Mode                : %s\n" % ("NLWKB" if use_nlwkb else "Classic RGD"))
+    fout.write("Mode                : %s\n" % ("NLWKB" if use_nlwkb else "NLRGD"))
     fout.write("Wavelength          : %.2f nm\n" % lam)
     if use_nlwkb:
         fout.write("n_particle (n_p)    : %.5f + i*%.5f\n" % (n_p.real, n_p.imag))
@@ -355,7 +355,7 @@ def main(argv):
 
     rd = TokenReader()
     try:
-        say("Do you want to use NLWKB approximation? (1 = yes, 0 = no [classic RGD]): ",
+        say("Do you want to use NLWKB approximation? (1 = yes, 0 = no [NLRGD, single index]): ",
             end="")
         use_nlwkb = rd.integer()
         say("")
@@ -383,7 +383,7 @@ def main(argv):
             say("n_m (medium)   = %.5f + i*%.5f" % (n_m.real, n_m.imag))
         else:
             say("")
-            say("=== Classic RGD mode (single index) ===")
+            say("=== NLRGD mode (single index) ===")
             say("Enter REAL part of the refractive index n: ", end="")
             nr = rd.real()
             say("Enter IMAGINARY part of the refractive index n: ", end="")
@@ -408,7 +408,7 @@ def main(argv):
     else:
         petitk = 2.0 * PI * n_p / lam
         grandk = 4.0 * PI * n_m / lam
-        say("Classic RGD vectors:")
+        say("NLRGD vectors:")
 
     say("petitk (k_omega) = %.6f + i*%.6f" % (petitk.real, petitk.imag))
     say("grandk (k_2omega)= %.6f + i*%.6f" % (grandk.real, grandk.imag))

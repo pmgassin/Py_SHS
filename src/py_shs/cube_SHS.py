@@ -333,7 +333,7 @@ def write_header(fout, use_nlwkb, lam, n_p, n_m, a, b, c, petitk, grandk,
     fout.write("********************************************************\n")
     fout.write("**       SIMULATION RESULTS  for box (cube) programm ****\n")
     fout.write("********************************************************\n")
-    fout.write("  Mode                : %s\n" % ("NLWKB" if use_nlwkb else "Classic RGD"))
+    fout.write("  Mode                : %s\n" % ("NLWKB" if use_nlwkb else "NLRGD"))
     fout.write("  wavelength = %f nm\n" % lam)
     if use_nlwkb:
         fout.write("  n_p = %.5f + i*%.5f   n_m = %.5f + i*%.5f\n"
@@ -472,7 +472,7 @@ def main(argv):
 
     rd = TokenReader()
     try:
-        say("Do you want to use NLWKB approximation? (1 = yes, 0 = no [classic RGD]): ",
+        say("Do you want to use NLWKB approximation? (1 = yes, 0 = no [NLRGD, single index]): ",
             end="")
         use_nlwkb = rd.integer()
         say("")
@@ -498,7 +498,7 @@ def main(argv):
             say("n_m (medium)   = %.5f + i*%.5f" % (n_m.real, n_m.imag))
         else:
             say("")
-            say("=== Classic RGD mode (single index) ===")
+            say("=== NLRGD mode (single index) ===")
             say("Enter REAL part of the refractive index n: ", end="")
             nr = rd.real()
             say("Enter IMAGINARY part of the refractive index n: ", end="")
@@ -528,7 +528,7 @@ def main(argv):
     if use_nlwkb:
         say("NLWKB vectors:")
     else:
-        say("Classic RGD vectors:")
+        say("NLRGD vectors:")
     say("petitk (k_omega) = %.6f + i*%.6f" % (petitk.real, petitk.imag))
     say("grandk (k_2omega)= %.6f + i*%.6f" % (grandk.real, grandk.imag))
     say("")

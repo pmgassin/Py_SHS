@@ -272,7 +272,7 @@ class PySHSApp(tk.Tk):
 
         top = ttk.Frame(paned)
         # Larger top pane (HRS/SHS tabs) so all SHS controls are visible
-        paned.add(top, height=480)
+        paned.add(top, height=496)
 
         self.main_nb = ttk.Notebook(top)
         self.main_nb.pack(fill=tk.BOTH, expand=True)
@@ -567,11 +567,17 @@ class PySHSApp(tk.Tk):
         self.sph_params_frame = ttk.LabelFrame(left, text="Parameters", padding=6)
         self.sph_params_frame.pack(fill=tk.X, pady=4)
 
+        # Buttons anchored at the bottom of the left column so they are always visible
         btn = ttk.Frame(left)
-        btn.pack(fill=tk.X, pady=8)
-        self.btn_run_sphere = ttk.Button(
+        btn.pack(side=tk.BOTTOM, fill=tk.X, pady=(4, 6), before=self.sph_params_frame)
+        self.btn_run_sphere_rgd = ttk.Button(
             btn, text="▶  Run sphere SHS calculation (NLRGD theory)",
-            command=lambda: self._run_calculation("Sphere")
+            command=lambda: self._run_calculation("Sphere", "NLRGD")
+        )
+        self.btn_run_sphere_rgd.pack(fill=tk.X, pady=2)
+        self.btn_run_sphere = ttk.Button(
+            btn, text="▶  Run sphere SHS calculation (NLWKB theory)",
+            command=lambda: self._run_calculation("Sphere", "NLWKB")
         )
         self.btn_run_sphere.pack(fill=tk.X, pady=2)
         self.btn_run_sphere_mie = ttk.Button(
@@ -691,11 +697,17 @@ class PySHSApp(tk.Tk):
         self.cyl_params_frame = ttk.LabelFrame(left, text="Parameters", padding=6)
         self.cyl_params_frame.pack(fill=tk.X, pady=4)
 
+        # Buttons anchored at the bottom of the left column so they are always visible
         btn = ttk.Frame(left)
-        btn.pack(fill=tk.X, pady=8)
+        btn.pack(side=tk.BOTTOM, fill=tk.X, pady=(4, 6), before=self.cyl_params_frame)
+        self.btn_run_cylinder_rgd = ttk.Button(
+            btn, text="▶  Run Cylinder calculation (NLRGD theory)",
+            command=lambda: self._run_calculation("Cylinder", "NLRGD")
+        )
+        self.btn_run_cylinder_rgd.pack(fill=tk.X, pady=2)
         self.btn_run_cylinder = ttk.Button(
-            btn, text="▶  Run Cylinder calculation",
-            command=lambda: self._run_calculation("Cylinder")
+            btn, text="▶  Run Cylinder calculation (NLWKB theory)",
+            command=lambda: self._run_calculation("Cylinder", "NLWKB")
         )
         self.btn_run_cylinder.pack(fill=tk.X, pady=2)
 
@@ -763,11 +775,17 @@ class PySHSApp(tk.Tk):
         self.ell_params_frame = ttk.LabelFrame(left, text="Parameters", padding=6)
         self.ell_params_frame.pack(fill=tk.X, pady=4)
 
+        # Buttons anchored at the bottom of the left column so they are always visible
         btn = ttk.Frame(left)
-        btn.pack(fill=tk.X, pady=8)
+        btn.pack(side=tk.BOTTOM, fill=tk.X, pady=(4, 6), before=self.ell_params_frame)
+        self.btn_run_ellipsoid_rgd = ttk.Button(
+            btn, text="▶  Run Ellipsoid calculation (NLRGD theory)",
+            command=lambda: self._run_calculation("Ellipsoid", "NLRGD")
+        )
+        self.btn_run_ellipsoid_rgd.pack(fill=tk.X, pady=2)
         self.btn_run_ellipsoid = ttk.Button(
-            btn, text="▶  Run Ellipsoid calculation",
-            command=lambda: self._run_calculation("Ellipsoid")
+            btn, text="▶  Run Ellipsoid calculation (NLWKB theory)",
+            command=lambda: self._run_calculation("Ellipsoid", "NLWKB")
         )
         self.btn_run_ellipsoid.pack(fill=tk.X, pady=2)
 
@@ -834,11 +852,17 @@ class PySHSApp(tk.Tk):
         self.cube_params_frame = ttk.LabelFrame(left, text="Parameters", padding=6)
         self.cube_params_frame.pack(fill=tk.X, pady=4)
 
+        # Buttons anchored at the bottom of the left column so they are always visible
         btn = ttk.Frame(left)
-        btn.pack(fill=tk.X, pady=8)
+        btn.pack(side=tk.BOTTOM, fill=tk.X, pady=(4, 6), before=self.cube_params_frame)
+        self.btn_run_cube_rgd = ttk.Button(
+            btn, text="▶  Run Cube calculation (NLRGD theory)",
+            command=lambda: self._run_calculation("Cube", "NLRGD")
+        )
+        self.btn_run_cube_rgd.pack(fill=tk.X, pady=2)
         self.btn_run_cube = ttk.Button(
-            btn, text="▶  Run Cube calculation",
-            command=lambda: self._run_calculation("Cube")
+            btn, text="▶  Run Cube calculation (NLWKB theory)",
+            command=lambda: self._run_calculation("Cube", "NLWKB")
         )
         self.btn_run_cube.pack(fill=tk.X, pady=2)
 
@@ -1246,7 +1270,25 @@ class PySHSApp(tk.Tk):
     # ------------------------------------------------------------------
     # Calcul
     # ------------------------------------------------------------------
-    def _run_calculation(self, module: str):
+    def _theory_head(self, prefix: str, theory: str):
+        """Leading stdin answers shared by the sphere / cylinder / ellipsoid / cube modules.
+
+        NLWKB : flag 1, wavelength, n_p (re, im), n_m (re, im)
+        NLRGD : flag 0, wavelength, n = (n_m + n_p) / 2 (re, im)   (single effective index)
+        `prefix` is the GUI variable prefix (sph, cyl, ell, cube).
+        Raises ValueError if a field is not a number.
+        """
+        g = lambda name: float(getattr(self, f"{prefix}_{name}").get())
+        wl = g("wavelength")
+        n_p = complex(g("np_real"), g("np_imag"))
+        n_m = complex(g("nm_real"), g("nm_imag"))
+        if theory == "NLRGD":
+            n = (n_m + n_p) / 2.0
+            self._log(f"NLRGD theory: n = (n_m + n_p)/2 = {n.real:.5f} + i*{n.imag:.5f}")
+            return ["0", str(wl), str(n.real), str(n.imag)]
+        return ["1", str(wl), str(n_p.real), str(n_p.imag), str(n_m.real), str(n_m.imag)]
+
+    def _run_calculation(self, module: str, theory: str = "NLWKB"):
         if self.job_running:
             messagebox.showwarning("Warning", "A calculation is already running.")
             return
@@ -1320,18 +1362,13 @@ class PySHSApp(tk.Tk):
                 return
 
         elif module == "Sphere":
-            # NLWKB sphere: use_nlwkb=1, wavelength, n_p, n_m, radius + angles
+            # sphere_SHS: flag, wavelength, index(es), radius + angles
+            #   NLWKB (flag 1): n_p and n_m ;  NLRGD (flag 0): n = (n_m + n_p)/2
             src = SRC_SPHERE
             kw = self.sph_keyword.get()
             beta_content = self.txt_beta_sph.get(1.0, tk.END).strip()
             try:
-                answers = [
-                    "1",  # always use NLWKB (n_p and n_m)
-                    str(float(self.sph_wavelength.get())),
-                    str(float(self.sph_np_real.get())),
-                    str(float(self.sph_np_imag.get())),
-                    str(float(self.sph_nm_real.get())),
-                    str(float(self.sph_nm_imag.get())),
+                answers = self._theory_head("sph", theory) + [
                     str(float(self.sph_radius.get())),
                 ]
                 if kw == "polarplot_single":
@@ -1374,17 +1411,12 @@ class PySHSApp(tk.Tk):
                 return
 
         elif module == "Cylinder":
-            # NLWKB cylinder: wavelength, n_p, n_m, R, L + angles
+            # cylinder_SHS: flag, wavelength, index(es), R, L + angles
             src = SRC_CYLINDER
             kw = self.cyl_keyword.get()
             beta_content = self.txt_beta_cyl.get(1.0, tk.END).strip()
             try:
-                answers = [
-                    str(float(self.cyl_wavelength.get())),
-                    str(float(self.cyl_np_real.get())),
-                    str(float(self.cyl_np_imag.get())),
-                    str(float(self.cyl_nm_real.get())),
-                    str(float(self.cyl_nm_imag.get())),
+                answers = self._theory_head("cyl", theory) + [
                     str(float(self.cyl_radius.get())),
                     str(float(self.cyl_length.get())),
                 ]
@@ -1401,18 +1433,12 @@ class PySHSApp(tk.Tk):
                 return
 
         elif module == "Ellipsoid":
-            # ellipsoid_SHS: use_nlwkb, wavelength, n_p, n_m, a, length=2c + angles
+            # ellipsoid_SHS: flag, wavelength, index(es), a, length=2c + angles
             src = SRC_ELLIPSOID
             beta_content = self.txt_beta_ell.get(1.0, tk.END).strip()
             kw = self.ell_keyword.get()
             try:
-                answers = [
-                    "1",  # NLWKB (n_p and n_m)
-                    str(float(self.ell_wavelength.get())),
-                    str(float(self.ell_np_real.get())),
-                    str(float(self.ell_np_imag.get())),
-                    str(float(self.ell_nm_real.get())),
-                    str(float(self.ell_nm_imag.get())),
+                answers = self._theory_head("ell", theory) + [
                     str(float(self.ell_radius.get())),
                     str(float(self.ell_length.get())),
                 ]
@@ -1429,18 +1455,12 @@ class PySHSApp(tk.Tk):
                 return
 
         elif module == "Cube":
-            # cube_SHS: use_nlwkb, wavelength, n_p, n_m, a, b, c + angles
+            # cube_SHS: flag, wavelength, index(es), a, b, c + angles
             src = SRC_CUBE
             beta_content = self.txt_beta_cube.get(1.0, tk.END).strip()
             kw = self.cube_keyword.get()
             try:
-                answers = [
-                    "1",  # NLWKB
-                    str(float(self.cube_wavelength.get())),
-                    str(float(self.cube_np_real.get())),
-                    str(float(self.cube_np_imag.get())),
-                    str(float(self.cube_nm_real.get())),
-                    str(float(self.cube_nm_imag.get())),
+                answers = self._theory_head("cube", theory) + [
                     str(float(self.cube_a.get())),
                     str(float(self.cube_b.get())),
                     str(float(self.cube_c.get())),
@@ -1506,7 +1526,7 @@ class PySHSApp(tk.Tk):
         self._set_run_buttons_state(tk.DISABLED)
         if hasattr(self, "btn_cancel_calc"):
             self.btn_cancel_calc.config(state=tk.NORMAL)
-        self._log(f"\n{'='*55}\nStarting {module}\nCommand: {' '.join(cmd)}\n"
+        self._log(f"\n{'='*55}\nStarting {module}" + (f" ({theory} theory)" if module in ("Sphere", "Cylinder", "Ellipsoid", "Cube") else "") + f"\nCommand: {' '.join(cmd)}\n"
                   f"stdin: {answers}\n"
                   f"(live progress – no time limit)\n"
                   f"{'='*55}\n")
@@ -1598,7 +1618,11 @@ class PySHSApp(tk.Tk):
             self._log(f"Could not stop process: {e}")
 
     def _set_run_buttons_state(self, state):
-        for attr in ("btn_run_hrs", "btn_run_shs", "btn_run_sphere", "btn_run_sphere_mie", "btn_run_cylinder", "btn_run_ellipsoid", "btn_run_cube"):
+        for attr in ("btn_run_hrs", "btn_run_shs",
+                     "btn_run_sphere", "btn_run_sphere_rgd", "btn_run_sphere_mie",
+                     "btn_run_cylinder", "btn_run_cylinder_rgd",
+                     "btn_run_ellipsoid", "btn_run_ellipsoid_rgd",
+                     "btn_run_cube", "btn_run_cube_rgd"):
             if hasattr(self, attr):
                 getattr(self, attr).config(state=state)
 
